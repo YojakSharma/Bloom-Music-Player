@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bloom — Music Player</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Ambient background blobs -->
+  <div class="bg-layer" aria-hidden="true">
+    <div class="blob blob-a"></div>
+    <div class="blob blob-b"></div>
+    <div class="blob blob-c"></div>
+    <div class="grain"></div>
+  </div>
+
+  <!-- ─── APP SHELL ─── -->
+  <div class="app" id="app">
+
+    <!-- ══════════════════════════════
+         LEFT COLUMN — PLAYLIST
+    ══════════════════════════════ -->
+    <aside class="sidebar" id="sidebar">
+
+      <div class="sidebar-header">
+        <span class="sidebar-wordmark">Bloom</span>
+        <span class="sidebar-sub">your music</span>
+      </div>
+
+      <!-- File loader -->
+      <label class="load-btn" for="fileInput" title="Load audio files">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add songs
+        <input type="file" id="fileInput" multiple accept=".mp3,.wav,.ogg,.flac,.m4a" />
+      </label>
+
+      <!-- Queue label -->
+      <div class="queue-label">
+        <span>Queue</span>
+        <span class="queue-count" id="queueCount">0</span>
+      </div>
+
+      <!-- Playlist -->
+      <ul class="playlist" id="playlist" role="list">
+        <li class="pl-empty" id="emptyState">
+          <div class="empty-icon">♪</div>
+          <p>Drop or load songs<br/>to fill your queue</p>
+        </li>
+      </ul>
+
+    </aside>
+
+    <!-- ══════════════════════════════
+         RIGHT COLUMN — PLAYER
+    ══════════════════════════════ -->
+    <main class="player" id="player">
+
+      <!-- Album artwork -->
+      <div class="artwork-wrap" id="artworkWrap">
+        <div class="artwork-shadow"></div>
+        <div class="artwork" id="artwork">
+          <!-- Default art — watercolour-style SVG gradient -->
+          <svg class="artwork-default" id="artworkDefault" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="rg1" cx="38%" cy="36%" r="65%">
+                <stop offset="0%"   stop-color="#f5d0c5"/>
+                <stop offset="55%"  stop-color="#dbb8dc"/>
+                <stop offset="100%" stop-color="#b5c9e8"/>
+              </radialGradient>
+              <radialGradient id="rg2" cx="72%" cy="68%" r="55%">
+                <stop offset="0%"   stop-color="#fce4b8" stop-opacity=".7"/>
+                <stop offset="100%" stop-color="#f5d0c5" stop-opacity="0"/>
+              </radialGradient>
+              <filter id="blur1"><feGaussianBlur stdDeviation="18"/></filter>
+            </defs>
+            <rect width="260" height="260" fill="url(#rg1)" rx="22"/>
+            <ellipse cx="170" cy="175" rx="110" ry="90" fill="url(#rg2)" filter="url(#blur1)" opacity=".85"/>
+            <!-- Soft musical note -->
+            <g transform="translate(90,85)" opacity=".28" fill="#7a5c7a">
+              <ellipse cx="20" cy="62" rx="13" ry="10" transform="rotate(-18 20 62)"/>
+              <rect x="31" y="10" width="4" height="52" rx="2"/>
+              <ellipse cx="52" cy="48" rx="13" ry="10" transform="rotate(-18 52 48)"/>
+              <rect x="63" y="0" width="4" height="48" rx="2"/>
+              <rect x="31" y="10" width="36" height="4" rx="2"/>
+            </g>
+          </svg>
+          <!-- Dynamic cover image -->
+          <img class="artwork-img" id="artworkImg" src="" alt="Album cover" style="display:none"/>
+          <!-- Spinning vinyl ring (shows when playing) -->
+          <div class="vinyl-ring" id="vinylRing" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- Song info -->
+      <div class="song-info" id="songInfo">
+        <h1 class="song-title" id="songTitle">Bloom Player</h1>
+        <p class="song-artist" id="songArtist">Load a song to begin</p>
+      </div>
+
+      <!-- Time + Progress -->
+      <div class="progress-section">
+        <div class="progress-track" id="progressTrack" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <div class="progress-fill" id="progressFill"></div>
+          <div class="progress-thumb" id="progressThumb"></div>
+        </div>
+        <div class="time-row">
+          <span class="time" id="timeCurrent">0:00</span>
+          <span class="time" id="timeTotal">0:00</span>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls">
+        <button class="ctrl ctrl-sm" id="btnShuffle" aria-label="Shuffle" title="Shuffle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 3 21 3 21 8"/><polyline points="4 20 9 20 9 15"/>
+            <path d="M21 3L3 21"/><path d="M15 15l6 6"/>
+          </svg>
+        </button>
+
+        <button class="ctrl ctrl-md" id="btnPrev" aria-label="Previous">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="19 20 9 12 19 4 19 20" fill="currentColor" stroke="none"/>
+            <line x1="5" y1="19" x2="5" y2="5"/>
+          </svg>
+        </button>
+
+        <button class="ctrl ctrl-play" id="btnPlay" aria-label="Play / Pause">
+          <svg class="icon-play" id="iconPlay" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="6 3 20 12 6 21 6 3"/>
+          </svg>
+          <svg class="icon-pause" id="iconPause" viewBox="0 0 24 24" fill="currentColor" style="display:none">
+            <rect x="6" y="4" width="4" height="16" rx="1"/>
+            <rect x="14" y="4" width="4" height="16" rx="1"/>
+          </svg>
+        </button>
+
+        <button class="ctrl ctrl-md" id="btnNext" aria-label="Next">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 4 15 12 5 20 5 4" fill="currentColor" stroke="none"/>
+            <line x1="19" y1="5" x2="19" y2="19"/>
+          </svg>
+        </button>
+
+        <button class="ctrl ctrl-sm" id="btnRepeat" aria-label="Repeat" title="Repeat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="17 1 21 5 17 9"/>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+            <polyline points="7 23 3 19 7 15"/>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Volume -->
+      <div class="volume-row">
+        <button class="vol-mute" id="btnMute" aria-label="Mute">
+          <svg id="volIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" opacity=".7"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+        </button>
+        <div class="vol-track" id="volTrack">
+          <div class="vol-fill" id="volFill"></div>
+          <div class="vol-thumb" id="volThumb"></div>
+        </div>
+      </div>
+
+    </main>
+
+  </div><!-- /app -->
+
+  <!-- Drop overlay -->
+  <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+    <div class="drop-inner">
+      <div class="drop-icon">♫</div>
+      <p>Drop your songs here</p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

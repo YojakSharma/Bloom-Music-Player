@@ -1,0 +1,44 @@
+{
+  "tracks": [
+    {
+      "id": "931fc2da-1e9b-4965-8d6c-83b8887247d3",
+      "title": "Fomo",
+      "artist": "Unknown Artist",
+      "album": "",
+      "filename": "931fc2da-1e9b-4965-8d6c-83b8887247d3.mp3",
+      "originalName": "Fomo.mp3",
+      "size": 3121568,
+      "mimeType": "audio/mpeg",
+      "duration": 156.494854,
+      "coverUrl": "/api/covers/931fc2da-1e9b-4965-8d6c-83b8887247d3.jpg",
+      "playCount": 13,
+      "likedAt": null,
+      "addedAt": "2026-04-04T14:58:58.857Z",
+      "lastPlayedAt": "2026-04-17T14:08:23.008Z",
+      "updatedAt": "2026-04-04T14:58:59.043Z"
+    }
+  ],
+  "playlists": [
+    {
+      "id": "favorites",
+      "name": "Favorites",
+      "tracks": [],
+      "createdAt": "2026-04-04T09:05:52.986Z"
+    },
+    {
+      "id": "recent",
+      "name": "Recently Played",
+      "tracks": [
+        "931fc2da-1e9b-4965-8d6c-83b8887247d3"
+      ],
+      "createdAt": "2026-04-04T09:05:52.986Z"
+    }
+  ],
+  "settings": {
+    "volume": 0.4855072463768116,
+    "shuffle": true,
+    "repeat": "one",
+    "lastTrackId": "931fc2da-1e9b-4965-8d6c-83b8887247d3",
+    "theme": "auto"
+  }
+}
